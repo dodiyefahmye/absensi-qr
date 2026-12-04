@@ -1,0 +1,35 @@
+# Menjaga project Supabase gratis tetap aktif.
+# Supabase mem-pause project gratis yang tidak dipakai ±7 hari.
+# Workflow ini mengirim satu permintaan kecil ke database setiap 3 hari.
+name: Jaga Supabase tetap aktif
+
+on:
+  schedule:
+    - cron: '17 1 */3 * *'   # setiap 3 hari, pukul 09.17 WITA
+  workflow_dispatch:          # bisa dijalankan manual dari tab Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kirim permintaan ke Supabase
+        env:
+          SECRET_URL: ${{ secrets.SUPABASE_URL }}
+          SECRET_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          URL="$SECRET_URL"; KEY="$SECRET_KEY"
+          # Jika tidak memakai GitHub Secrets, ambil dari config.js
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            URL=$(grep -oP "SUPABASE_URL:\s*'\K[^']+" config.js)
+            KEY=$(grep -oP "SUPABASE_ANON_KEY:\s*'\K[^']+" config.js)
+          fi
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "SUPABASE_URL / KEY tidak ditemukan"; exit 1; fi
+          code=$(curl -s -o /tmp/out.txt -w "%{http_code}" -X POST "$URL/rest/v1/rpc/get_public_event" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"p_token":"keepalive"}')
+          echo "HTTP $code"; cat /tmp/out.txt; echo
+          if [ "$code" -ge 400 ]; then
+            echo "::error::Supabase tidak merespons normal (HTTP $code). Buka dashboard Supabase — project mungkin sedang di-pause."
+            exit 1
+          fi
