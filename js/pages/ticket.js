@@ -34,7 +34,8 @@ export default async function ticket(root, { params }) {
   root.appendChild(page);
   let data;
   try { data = await api.getTicket(params.token); } catch (e) {
-    page.append(h('div', { class: 'card center narrow container' }, h('h2', null, 'Gagal memuat tiket'), h('p', { class: 'muted' }, errMsg(e))));
+    page.append(h('div', { class: 'card center narrow container' }, h('h2', null, 'Gagal memuat tiket'), h('p', { class: 'muted' }, errMsg(e)),
+      h('button', { class: 'btn primary', onclick: () => location.reload() }, 'Coba lagi')));
     return;
   }
   if (!data) {
