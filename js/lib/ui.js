@@ -203,7 +203,7 @@ export function baseUrl() { return location.origin + location.pathname; }
 export function errMsg(e) {
   if (!e) return 'Terjadi kesalahan';
   const m = e.message || e.error_description || String(e);
-  if (/Failed to fetch|NetworkError|network/i.test(m)) return 'Tidak ada koneksi ke server. Periksa internet Anda.';
+  if (/Failed to fetch|NetworkError|network|Load failed|ERR_NAME_NOT_RESOLVED/i.test(m)) return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda. Jika internet normal, server database mungkin sedang tidak aktif — hubungi panitia.';
   if (/Invalid login credentials/i.test(m)) return 'Email atau password salah.';
   if (/Email not confirmed/i.test(m)) return 'Email belum dikonfirmasi. Cek kotak masuk Anda.';
   if (/User already registered/i.test(m)) return 'Email sudah terdaftar. Silakan masuk.';
